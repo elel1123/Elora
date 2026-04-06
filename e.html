@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ELORA Cuisine — Recettes Marocaines</title>
+
+  <!-- Google font (Poppins) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #FF8C42;
+      --accent-2: #FFA07A;
+      --bg: #fffaf6;
+      --card: #fff;
+      --muted: #6b6b6b;
+      --radius: 12px;
+      --glass: rgba(255,255,255,0.6);
+      --width: 1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fffaf6 0%, #fff 60%);color:#222}
+    .container{max-width:var(--width);margin:28px auto;padding:20px}
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px;box-shadow:0 6px 18px rgba(255,140,66,0.18);
+    }
+    h1{margin:0;font-size:1.6rem;letter-spacing:0.2px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:0.95rem}
+
+    /* controls */
+    .controls{display:flex;gap:12px;align-items:center}
+    .lang-select, .theme-btn{
+      background:var(--card);border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:10px;cursor:pointer;
+      display:flex;align-items:center;gap:8px;font-weight:600
+    }
+
+    /* search */
+    .search-row{display:flex;gap:12px;margin:20px 0;align-items:center}
+    input[type="search"]{
+      flex:1;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);outline:none;
+      background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));
+      font-size:1rem;
+    }
+    .btn{background:var(--accent);color:#fff;padding:11px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+    /* layout */
+    .grid{display:grid;grid-template-columns: 1fr 340px;gap:28px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} .controls{flex-wrap:wrap} .brand{gap:10px} }
+
+    /* main content */
+    main{min-height:60vh}
+    .section-title{display:flex;align-items:end;justify-content:space-between;gap:12px}
+    .section-title h2{margin:0;font-size:1.1rem}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:14px}
+
+    .card{
+      background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 12px 30px rgba(16,16,16,0.06);
+      transition:transform .22s ease,box-shadow .22s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 22px 36px rgba(16,16,16,0.08)}
+    .card img{width:100%;height:170px;object-fit:cover;display:block}
+    .card-body{padding:14px}
+    .card-body h3{margin:0;font-size:1.05rem;color:var(--accent)}
+    .meta{font-size:0.85rem;color:var(--muted);margin-top:6px}
+    .tags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+    .tag{background:linear-gradient(180deg, rgba(255,140,66,0.08), rgba(255,140,66,0.03));color:var(--accent);padding:6px 10px;border-radius:999px;font-weight:600;font-size:0.85rem}
+
+    /* sidebar */
+    aside{position:relative}
+    .panel{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 12px 30px rgba(16,16,16,0.04)}
+    .panel h4{margin:0 0 10px 0}
+    .lang-list{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:0.9rem;color:var(--muted)}
+
+    /* recipe detail modal */
+    .modal{
+      position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;padding:28px;
+      background:rgba(0,0,0,0.4);z-index:80;
+    }
+    .modal.open{display:flex}
+    .modal-card{width:min(1000px,96%);max-height:90vh;overflow:auto;border-radius:14px;background:var(--card);box-shadow:0 30px 80px rgba(0,0,0,0.35)}
+    .modal-hero{height:320px;object-fit:cover;width:100%;border-radius:12px 12px 0 0}
+    .modal-body{padding:18px}
+    .two-col{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    @media (max-width:980px){ .two-col{grid-template-columns:1fr} .modal-hero{height:220px} }
+
+    .ingredients{background:linear-gradient(180deg, rgba(255,140,66,0.03), rgba(255,140,66,0.01));padding:12px;border-radius:10px}
+    .ingredient{padding:6px 0;border-bottom:1px dashed rgba(0,0,0,0.04);font-weight:500}
+    .steps{margin-top:12px}
+
+    /* footer */
+    footer{margin-top:28px;padding:22px;border-radius:12px;background:var(--glass);display:flex;justify-content:space-between;align-items:center}
+    footer small{color:var(--muted)}
+
+    /* RTL support for Arabic */
+    .rtl{direction:rtl}
+    .rtl .brand{flex-direction:row-reverse}
+  </style>
+</head>
+
+<body>
+  <div class="container" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">EL</div>
+        <div>
+          <h1 id="siteTitle">ELORA Cuisine</h1>
+          <p class="lead" id="siteSubtitle">Les recettes marocaines, partagées avec amour</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="lang-select" role="group" aria-label="Changer la langue">
+          <select id="lang" aria-label="Langue de l'interface">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+        <button class="btn" id="addRecipeBtn">+ Ajouter une recette</button>
+      </div>
+    </header>
+
+    <div class="search-row">
+      <input type="search" id="search" placeholder="Rechercher une recette, ingrédient..." aria-label="Recherche">
+      <button class="btn" id="searchBtn">Rechercher</button>
+      <button class="btn ghost" id="resetBtn">Réinitialiser</button>
+    </div>
+
+    <div class="grid" id="mainGrid">
+      <main>
+        <section>
+          <div class="section-title">
+            <h2 id="popularTitle">Recettes marocaines populaires</h2>
+            <div class="small" id="resultsCount">5 recettes</div>
+          </div>
+
+          <div class="cards" id="cardsContainer" aria-live="polite">
+            <!-- cards injected by JS -->
+          </div>
+        </section>
+
+        <section style="margin-top:28px">
+          <div class="section-title">
+            <h2 id="categoriesTitle">Catégories</h2>
+            <div class="small" id="categoriesSub">Entrées · Plats · Desserts · Boissons</div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+            <button class="tag" data-cat="all">Tout afficher</button>
+            <button class="tag" data-cat="plat">Plats</button>
+            <button class="tag" data-cat="entree">Entrées</button>
+            <button class="tag" data-cat="dessert">Desserts</button>
+            <button class="tag" data-cat="boisson">Boissons</button>
+            <button class="tag" data-cat="traditionnel">Traditionnel</button>
+          </div>
+        </section>
+      </main>
+
+      <aside>
+        <div class="panel" aria-labelledby="panelTitle">
+          <h4 id="panelTitle">À propos du projet</h4>
+          <p class="small" id="panelText">
+            ELORA — un site pour partager des recettes marocaines authentiques, multilingue et accessible.
+          </p>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.04)">
+
+          <h4 id="sidebarTitle">Langues</h4>
+          <div class="lang-list" id="langList">
+            <!-- language quick links injected -->
+          </div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.04)">
+
+          <h4 id="favoriteTitle">Recettes mises en avant</h4>
+          <ul id="featuredList" style="padding-left:16px;margin:0">
+            <!-- injected -->
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <small id="copyright">© 2025 ELORA Cuisine — El Ham Afkir & Noura Abaïkou</small>
+      <small id="footerNote">Le goût du Maroc — partagez vos recettes !</small>
+    </footer>
+  </div>
+
+  <!-- Modal pour détails recette / ajouter -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" role="document">
+      <img src="" alt="" class="modal-hero" id="modalImg">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <h2 id="modalTitle">Titre recette</h2>
+            <div class="meta" id="modalMeta">Durée · Difficulté</div>
+          </div>
+          <div>
+            <button class="btn" id="modalClose">Fermer</button>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top:12px">
+          <div>
+            <h3 id="ingTitle">Ingrédients</h3>
+            <div class="ingredients" id="ingredientsList"></div>
+
+            <h3 style="margin-top:12px" id="stepsTitle">Préparation</h3>
+            <div class="steps" id="stepsList"></div>
+          </div>
+
+          <aside>
+            <div class="panel">
+              <h4 id="nutriTitle">Infos</h4>
+              <p class="small" id="infoText">Portions, temps, catégorie</p>
+
+              <hr style="margin:10px 0;border:none;border-top:1px solid rgba(0,0,0,0.04)">
+              <h4 id="shareTitle">Partager</h4>
+              <div style="display:flex;gap:8px">
+                <button class="btn ghost">Copier lien</button>
+                <button class="btn">Favoris</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**************************************************************************
+     * Contenu multilingue et recettes (données embarquées)
+     **************************************************************************/
+    const TEXT = {
+      fr: {
+        siteTitle: "ELORA Cuisine",
+        siteSubtitle: "Les recettes marocaines, partagées avec amour",
+        popularTitle: "Recettes marocaines populaires",
+        categoriesTitle: "Catégories",
+        categoriesSub: "Entrées · Plats · Desserts · Boissons",
+        panelText: "ELORA — un site pour partager des recettes marocaines authentiques, multilingue et accessible.",
+        addRecipeBtn: "+ Ajouter une recette",
+        searchPlaceholder: "Rechercher une recette, ingrédient...",
+        resultsCount: (n) => `${n} recette${n>1?'s':''}`,
+        featuredTitle: "Recettes mises en avant",
+        copyright: "© 2025 ELORA Cuisine — El Ham Afkir & Noura Abaïkou",
+        footerNote: "Le goût du Maroc — partagez vos recettes !",
+        ingTitle: "Ingrédients",
+        stepsTitle: "Préparation",
+        infoText: "Portions, temps, catégorie"
+      },
+      en: {
+        siteTitle: "ELORA Kitchen",
+        siteSubtitle: "Moroccan recipes shared with love",
+        popularTitle: "Popular Moroccan recipes",
+        categoriesTitle: "Categories",
+        categoriesSub: "Starters · Mains · Desserts · Drinks",
+        panelText: "ELORA — a place to share authentic Moroccan recipes, multilingual and accessible.",
+        addRecipeBtn: "+ Add a recipe",
+        searchPlaceholder: "Search recipe or ingredient...",
+        resultsCount: (n) => `${n} recipe${n>1?'s':''}`,
+        featuredTitle: "Featured recipes",
+        copyright: "© 2025 ELORA Kitchen — El Ham Afkir & Noura Abaïkou",
+        footerNote: "Taste of Morocco — share your recipes!",
+        ingTitle: "Ingredients",
+        stepsTitle: "Preparation",
+        infoText: "Servings, time, category"
+      },
+      es: {
+        siteTitle: "ELORA Cocina",
+        siteSubtitle: "Recetas marroquíes compartidas con cariño",
+        popularTitle: "Recetas marroquíes populares",
+        categoriesTitle: "Categorías",
+        categoriesSub: "Entrantes · Platos · Postres · Bebidas",
+        panelText: "ELORA — un sitio para compartir recetas marroquíes auténticas, multilingüe y accesible.",
+        addRecipeBtn: "+ Añadir receta",
+        searchPlaceholder: "Buscar receta o ingrediente...",
+        resultsCount: (n) => `${n} receta${n>1?'s':''}`,
+        featuredTitle: "Recetas destacadas",
+        copyright: "© 2025 ELORA Cocina — El Ham Afkir & Noura Abaïkou",
+        footerNote: "Sabor de Marruecos — ¡comparte tus recetas!",
+        ingTitle: "Ingredientes",
+        stepsTitle: "Preparación",
+        infoText: "Porciones, tiempo, categoría"
+      },
+      ar: {
+        siteTitle: "إلورا للمطبخ",
+        siteSubtitle: "وصفات مغربية مُشارَكة بمحبة",
+        popularTitle: "أشهر الوصفات المغربية",
+        categoriesTitle: "الفئات",
+        categoriesSub: "مقبلات · أطباق · حلويات · مشروبات",
+        panelText: "إلورا — موقع لمشاركة وصفات مغربية أصيلة، متعدد اللغات وسهل الوصول.",
+        addRecipeBtn: "+ أضف وصفة",
+        searchPlaceholder: "ابحث عن وصفة أو مكوّن...",
+        resultsCount: (n) => `${n} وصفة${n>1?'ات':''}`,
+        featuredTitle: "وصفات مميزة",
+        copyright: "© 2025 إلورا للمطبخ — الحام أفكير و نورة أبايقو",
+        footerNote: "طعم المغرب — شارك وصفاتك!",
+        ingTitle: "المكونات",
+        stepsTitle: "طريقة التحضير",
+        infoText: "الحصص، الوقت، الفئة"
+      }
+    };
+
+    // Recettes (remplies avec recettes marocaines — TITRE, DESC, INGREDIENTS, STEPS en 4 langues)
+    const RECIPES = [
+      {
+        id: 'couscous',
+        title: {
+          fr: "Couscous aux légumes",
+          en: "Couscous with vegetables",
+          es: "Cuscús con verduras",
+          ar: "الكسكس بالخضار"
+        },
+        desc: {
+          fr: "Plat national, semoule moelleuse, légumes de saison.",
+          en: "National dish, fluffy semolina, seasonal vegetables.",
+          es: "Plato nacional, sémola esponjosa, verduras de temporada.",
+          ar: "الطبق الوطني، سميد ناعم وخضار موسمية."
+        },
+        img: "couscous.jpg",
+        time: "1h30",
+        difficulty: "Moyen",
+        category: "plat",
+        featured: true,
+        ingredients: {
+          fr: [
+            "500 g semoule de couscous",
+            "300-400 g de viande (agneau ou bœuf)",
+            "3 carottes",
+            "2 courgettes",
+            "1 navet",
+            "1 oignon",
+            "Pois chiches trempés",
+            "1 c. à café ras el hanout",
+            "1 c. à café paprika",
+            "Sel, poivre",
+            "Huile d'olive",
+            "Concentré de tomate (facultatif)"
+          ],
+          en: [
+            "500 g couscous semolina",
+            "300-400 g meat (lamb or beef)",
+            "3 carrots",
+            "2 zucchinis",
+            "1 turnip",
+            "1 onion",
+            "Soaked chickpeas",
+            "1 tsp ras el hanout",
+            "1 tsp paprika",
+            "Salt, pepper",
+            "Olive oil",
+            "Tomato paste (optional)"
+          ],
+          es: [
+            "500 g sémola de cuscús",
+            "300-400 g carne (cordero o ternera)",
+            "3 zanahorias",
+            "2 calabacines",
+            "1 nabo",
+            "1 cebolla",
+            "Garbanzos remojados",
+            "1 c. de ras el hanout",
+            "1 c. de pimentón",
+            "Sal, pimienta",
+            "Aceite de oliva",
+            "Concentrado de tomate (opcional)"
+          ],
+          ar: [
+            "500 غ سميد الكسكس",
+            "300-400 غ لحم (ضأن أو بقري)",
+            "3 جزر",
+            "2 كوسة",
+            "1 لفت",
+            "1 بصلة",
+            "حمص منقوع",
+            "1 م.ش راس الحانوت",
+            "1 م.ش فلفل أحمر (بابريكا)",
+            "ملح وفلفل",
+            "زيت زيتون",
+            "معجون طماطم (اختياري)"
+          ]
+        },
+        steps: {
+          fr: [
+            "Préparez et coupez les légumes en gros morceaux.",
+            "Faites revenir l'oignon dans un peu d'huile d'olive jusqu'à translucide.",
+            "Ajoutez la viande et faites-la dorer sur toutes les faces.",
+            "Ajoutez les légumes, les pois chiches, le concentré de tomate, et les épices.",
+            "Couvrez d'eau et laissez mijoter 35 à 45 minutes jusqu'à tendreté.",
+            "Préparez la semoule selon les instructions (à la vapeur si possible).",
+            "Servez la semoule avec les légumes et arrosez de bouillon."
+          ],
+          en: [
+            "Prepare and cut vegetables into large pieces.",
+            "Sauté the onion in a little olive oil until translucent.",
+            "Add the meat and brown on all sides.",
+            "Add vegetables, chickpeas, tomato paste and spices.",
+            "Cover with water and simmer 35–45 minutes until tender.",
+            "Prepare the couscous semolina as instructed (steaming if possible).",
+            "Serve the semolina with vegetables and pour over the broth."
+          ],
+          es: [
+            "Prepara y corta las verduras en trozos grandes.",
+            "Sofríe la cebolla en un poco de aceite de oliva hasta que esté translúcida.",
+            "Añade la carne y dóralo por todos los lados.",
+            "Añade las verduras, garbanzos, concentrado de tomate y especias.",
+            "Cubre con agua y cocina a fuego lento 35–45 minutos hasta que esté tierno.",
+            "Prepara la sémola siguiendo las instrucciones (al vapor si es posible).",
+            "Sirve la sémola con las verduras y vierte el caldo encima."
+          ],
+          ar: [
+            "قطّع الخضار إلى قطع كبيرة.",
+            "اقلي البصل في قليل من زيت الزيتون حتى يذبل.",
+            "أضف اللحم وحمّره من جميع الجوانب.",
+            "أضف الخضار والحمص ومعجون الطماطم والتوابل.",
+            "غطّ بالماء واتركه على نار هادئة 35–45 دقيقة حتى ينضج.",
+            "حضّر السميد حسب التعليمات (بالبخار إن أمكن).",
+            "قدّم السميد مع الخضار واسكب عليه المرق."
+          ]
+        }
+      },
+
+      {
+        id: 'tajine_citron',
+        title: {
+          fr: "Tajine de poulet au citron confit",
+          en: "Chicken tagine with preserved lemon",
+          es: "Tajine de pollo con limón confitado",
+          ar: "طاجين الدجاج بالليمون المصنّع"
+        },
+        desc: {
+          fr: "Poulet tendre, citron confit, olives et épices douces.",
+          en: "Tender chicken with preserved lemon, olives and mild spices.",
+          es: "Pollo tierno con limón confitado, aceitunas y especias suaves.",
+          ar: "دجاج طري بالليمون المصنّع والزيتون وتوابل خفيفة."
+        },
+        img: "tajinepoulet.jpg",
+        time: "1h10",
+        difficulty: "Facile",
+        category: "plat",
+        featured: true,
+        ingredients: {
+          fr: [
+            "1 poulet coupé en morceaux",
+            "2 citrons confits (coupés en quartiers)",
+            "100 g d'olives vertes",
+            "2 oignons émincés",
+            "2 gousses d'ail hachées",
+            "1 c. à café de gingembre en poudre",
+            "1 c. à café de curcuma ou safran",
+            "Sel, poivre",
+            "Persil et coriandre hachés",
+            "Huile d'olive"
+          ],
+          en: [
+            "1 chicken, cut into pieces",
+            "2 preserved lemons (quartered)",
+            "100 g green olives",
+            "2 onions, sliced",
+            "2 garlic cloves, chopped",
+            "1 tsp ground ginger",
+            "1 tsp turmeric or saffron",
+            "Salt, pepper",
+            "Chopped parsley and coriander",
+            "Olive oil"
+          ],
+          es: [
+            "1 pollo troceado",
+            "2 limones confitados (en cuartos)",
+            "100 g aceitunas verdes",
+            "2 cebollas en rodajas",
+            "2 ajos picados",
+            "1 c. de jengibre molido",
+            "1 c. de cúrcuma o azafrán",
+            "Sal, pimienta",
+            "Perejil y cilantro picados",
+            "Aceite de oliva"
+          ],
+          ar: [
+            "1 دجاجة مقطعة",
+            "2 ليمون مصنّع (مقطع أرباع)",
+            "100 غ زيتون أخضر",
+            "2 بصل مقطع",
+            "2 فص ثوم مفروم",
+            "1 م.ش زنجبيل مطحون",
+            "1 م.ش كركم أو زعفران",
+            "ملح وفلفل",
+            "بقدونس وكزبرة مفرومين",
+            "زيت زيتون"
+          ]
+        },
+        steps: {
+          fr: [
+            "Faites revenir les morceaux de poulet dans un peu d'huile pour dorer la surface, puis réservez.",
+            "Dans la même cocotte, faites revenir l'oignon et l'ail jusqu'à translucide.",
+            "Remettez le poulet, ajoutez les épices, les herbes, un verre d'eau, couvrez et laissez mijoter 35-40 minutes.",
+            "Ajoutez les citrons confits et les olives, laissez cuire 10-15 minutes supplémentaires sans couvercle pour réduire la sauce.",
+            "Rectifiez l'assaisonnement et servez chaud."
+          ],
+          en: [
+            "Brown the chicken pieces in some oil, then set aside.",
+            "In the same pot, sauté onion and garlic until translucent.",
+            "Return the chicken, add spices, herbs, a glass of water, cover and simmer 35–40 minutes.",
+            "Add preserved lemons and olives, cook 10–15 more minutes uncovered to reduce the sauce.",
+            "Adjust seasoning and serve hot."
+          ],
+          es: [
+            "Dora los trozos de pollo en un poco de aceite y reserva.",
+            "En la misma cazuela, sofríe la cebolla y el ajo hasta que estén translúcidos.",
+            "Vuelve a poner el pollo, añade especias, hierbas y un vaso de agua, tapa y cocina 35–40 minutos.",
+            "Agrega los limones confitados y las aceitunas, cocina 10–15 minutos más sin tapa para reducir la salsa.",
+            "Rectifica de sal y sirve caliente."
+          ],
+          ar: [
+            "حمّر قطع الدجاج في قليل من الزيت ثم ارفعها جانباً.",
+            "في نفس القدر يقلى البصل والثوم حتى يذبلان.",
+            "أعد الدجاج، أضف التوابل والأعشاب وكوب ماء، غطِّ واتركه ينضج 35–40 دقيقة.",
+            "أضف الليمون المصنّع والزيتون واتركه 10–15 دقيقة إضافية بدون غطاء لتكثيف الصلصة.",
+            "ضبط التوابل وقدمه ساخناً."
+          ]
+        }
+      },
+
+      {
+        id: 'pastilla',
+        title: {
+          fr: "Pastilla au poulet",
+          en: "Chicken pastilla",
+          es: "Pastilla de pollo",
+          ar: "بستيلا الدجاج"
+        },
+        desc: {
+          fr: "Feuilleté sucré-salé garni de poulet, amandes et cannelle.",
+          en: "Sweet-savory pastry filled with chicken, almonds and cinnamon.",
+          es: "Hojaldre agridulce relleno de pollo, almendras y canela.",
+          ar: "فطيرة مزيج حلو ومالح محشوة بالدجاج واللوز والقرفة."
+        },
+        img: "bastilla.jpg",
+        time: "2h",
+        difficulty: "Difficile",
+        category: "plat",
+        featured: false,
+        ingredients: {
+          fr: [
+            "Feuilles de brick (ou feuilles de filo)",
+            "1 poulet cuit et effiloché",
+            "2 oignons émincés",
+            "2 gousses d'ail",
+            "100 g amandes concassées et grillées",
+            "2 œufs battus",
+            "Sucre et cannelle (pour saupoudrer)",
+            "Beurre fondu",
+            "Sel, poivre, épices (ras el hanout)"
+          ],
+          en: [
+            "Brick pastry (or filo sheets)",
+            "1 cooked shredded chicken",
+            "2 onions, sliced",
+            "2 garlic cloves",
+            "100 g crushed toasted almonds",
+            "2 beaten eggs",
+            "Sugar and cinnamon (to dust)",
+            "Melted butter",
+            "Salt, pepper, spices (ras el hanout)"
+          ],
+          es: [
+            "Hojas de brick (o filo)",
+            "1 pollo cocido y desmenuzado",
+            "2 cebollas en rodajas",
+            "2 dientes de ajo",
+            "100 g almendras picadas y tostadas",
+            "2 huevos batidos",
+            "Azúcar y canela (para espolvorear)",
+            "Mantequilla derretida",
+            "Sal, pimienta, especias (ras el hanout)"
+          ],
+          ar: [
+            "ورق بْريك (أو فيلو)",
+            "1 دجاجة مطبوخة ومفرومة",
+            "2 بصل مقطع",
+            "2 فص ثوم",
+            "100 غ لوز مطحون ومحمر",
+            "2 بيض مخفوق",
+            "سكر وقرفة (للتزيين)",
+            "زبدة مذابة",
+            "ملح وفلفل وتوابل (راس الحانوت)"
+          ]
+        },
+        steps: {
+          fr: [
+            "Préparez la farce : faites revenir oignon et ail, ajoutez le poulet effiloché et les épices.",
+            "Ajoutez les œufs battus pour lier la farce, puis incorporez les amandes toastées.",
+            "Beurrez plusieurs feuilles de brick, superposez-en pour former la base dans le moule.",
+            "Garnissez, refermez avec des feuilles, dorez au beurre, saupoudrez de sucre et cannelle.",
+            "Enfournez à 180°C pendant 25-35 minutes jusqu'à dorure."
+          ],
+          en: [
+            "Prepare the filling: sauté onion and garlic, add shredded chicken and spices.",
+            "Add beaten eggs to bind the filling, then fold in toasted almonds.",
+            "Butter several brick sheets and layer them to form the base in the tin.",
+            "Fill, close with sheets, brush with butter, dust with sugar and cinnamon.",
+            "Bake at 180°C for 25–35 minutes until golden."
+          ],
+          es: [
+            "Prepara el relleno: sofríe cebolla y ajo, añade el pollo desmenuzado y las especias.",
+            "Agrega huevos batidos para ligar el relleno y mezcla las almendras tostadas.",
+            "Unta con mantequilla varias hojas de brick y superpón para formar la base.",
+            "Rellena, cierra con más hojas, pinta con mantequilla, espolvorea azúcar y canela.",
+            "Hornea a 180°C 25–35 minutos hasta que esté dorada."
+          ],
+          ar: [
+            "حضّر الحشوة: قلّي البصل والثوم ثم أضف الدجاج المفتت والتوابل.",
+            "أضف البيض المخفوق لربط الحشوة ثم اخلط مع اللوز المحمّص.",
+            "ادهن عدة ورقات بْريك بالزبدة وركّبها لتشكيل القاعدة في القالب.",
+            "املأها، أغلق بالورق، ادهن بالزبدة، ورش السكر والقرفة.",
+            "اخبز على 180°م 25–35 دقيقة حتى تتحمر."
+          ]
+        }
+      },
+
+      {
+        id: 'harira',
+        title: {
+          fr: "Harira",
+          en: "Harira soup",
+          es: "Sopa Harira",
+          ar: "حريرة"
+        },
+        desc: {
+          fr: "Soupe riche à base de tomates, lentilles, pois chiches et herbes.",
+          en: "Hearty soup made with tomatoes, lentils, chickpeas and herbs.",
+          es: "Sopa espesa con tomate, lentejas, garbanzos y hierbas.",
+          ar: "شوربة مغذية بالطماطم والعدس والحمص والأعشاب."
+        },
+        img: "harira.jpg",
+        time: "1h",
+        difficulty: "Moyen",
+        category: "entree",
+        featured: false,
+        ingredients: {
+          fr: [
+            "200 g lentilles",
+            "100 g pois chiches cuits",
+            "400 g tomates concassées",
+            "1 oignon",
+            "1 branche de céleri",
+            "1/2 bouquet coriandre et persil",
+            "1 c. à soupe concentré de tomate",
+            "Épices : curcuma, gingembre, poivre",
+            "Vermicelles (optionnel)",
+            "Huile d'olive, sel"
+          ],
+          en: [
+            "200 g lentils",
+            "100 g cooked chickpeas",
+            "400 g chopped tomatoes",
+            "1 onion",
+            "1 celery stalk",
+            "1/2 bunch coriander & parsley",
+            "1 tbsp tomato paste",
+            "Spices: turmeric, ginger, pepper",
+            "Vermicelli (optional)",
+            "Olive oil, salt"
+          ],
+          es: [
+            "200 g lentejas",
+            "100 g garbanzos cocidos",
+            "400 g tomates picadas",
+            "1 cebolla",
+            "1 rama de apio",
+            "1/2 manojo cilantro y perejil",
+            "1 c. de concentrado de tomate",
+            "Especias: cúrcuma, jengibre, pimienta",
+            "Fideos (opcional)",
+            "Aceite de oliva, sal"
+          ],
+          ar: [
+            "200 غ عدس",
+            "100 غ حمص مطبوخ",
+            "400 غ طماطم مفرومة",
+            "1 بصلة",
+            "1 عود كرفس",
+            "نصف باقة كسبرة وبقدونس",
+            "1 م. كبيرة معجون طماطم",
+            "توابل: كركم، زنجبيل، فلفل",
+            "شعرية (اختياري)",
+            "زيت زيتون، ملح"
+          ]
+        },
+        steps: {
+          fr: [
+            "Faites revenir l'oignon et le céleri hachés dans de l'huile d'olive.",
+            "Ajoutez les tomates, le concentré, les épices et un peu d'eau, laissez mijoter 10 min.",
+            "Ajoutez les lentilles et pois chiches, couvrez et laissez cuire 30-35 min.",
+            "Ajoutez les vermicelles en fin de cuisson, rectifiez l'assaisonnement et servez chaud."
+          ],
+          en: [
+            "Sauté onion and celery in olive oil.",
+            "Add tomatoes, paste, spices and some water; simmer 10 min.",
+            "Add lentils and chickpeas, cover and cook 30–35 min.",
+            "Add vermicelli at the end, adjust seasoning and serve hot."
+          ],
+          es: [
+            "Sofríe la cebolla y el apio en aceite de oliva.",
+            "Añade tomates, concentrado, especias y algo de agua; deja hervir 10 min.",
+            "Agrega lentejas y garbanzos, cubre y cocina 30–35 min.",
+            "Añade los fideos al final, ajusta de sal y sirve caliente."
+          ],
+          ar: [
+            "يقلى البصل والكرفس في زيت الزيتون.",
+            "تضاف الطماطم ومعجون الطماطم والتوابل والقليل من الماء، ويترك 10 دقائق.",
+            "تضاف العدس والحمص، ويغطي ويُطهى 30–35 دقيقة.",
+            "تُضاف الشعرية في النهاية، ضبط الملح ويُقدّم ساخناً."
+          ]
+        }
+      },
+
+      {
+        id: 'msemen',
+        title: {
+          fr: "Msemen (crêpes feuilletées)",
+          en: "Msemen (layered pancakes)",
+          es: "Msemen (crepas hojaldradas)",
+          ar: "المسمن"
+        },
+        desc: {
+          fr: "Pâte feuilletée marocaine, servie au miel et beurre.",
+          en: "Moroccan flaky flatbread, served with honey & butter.",
+          es: "Masa hojaldrada marroquí, servida con miel y mantequilla.",
+          ar: "عجينة مغربية مسمن تُقدّم مع العسل والزبدة."
+        },
+        img: "msmn.jpg",
+        time: "40min",
+        difficulty: "Facile",
+        category: "dessert",
+        featured: false,
+        ingredients: {
+          fr: [
+            "300 g semoule fine",
+            "200 g farine",
+            "1 c. à café de sel",
+            "Eau tiède (environ 250-300 ml)",
+            "Beurre fondu et huile pour le façonnage"
+          ],
+          en: [
+            "300 g fine semolina",
+            "200 g flour",
+            "1 tsp salt",
+            "Warm water (about 250-300 ml)",
+            "Melted butter & oil for shaping"
+          ],
+          es: [
+            "300 g sémola fina",
+            "200 g harina",
+            "1 c. de sal",
+            "Agua tibia (unos 250-300 ml)",
+            "Mantequilla derretida y aceite para formar"
+          ],
+          ar: [
+            "300 غ سميد ناعم",
+            "200 غ دقيق",
+            "1 م.ش ملح",
+            "ماء دافئ (حوالي 250-300 مل)",
+            "زبدة مذابة وزيت للتشكيل"
+          ]
+        },
+        steps: {
+          fr: [
+            "Mélangez la semoule et la farine avec le sel, ajoutez l'eau progressivement pour obtenir une pâte souple.",
+            "Laissez reposer 15-20 minutes couverte.",
+            "Formez de petites boules, aplatissez et huilez, pliez en carrés pour créer des couches.",
+            "Cuisez à la poêle quelques minutes de chaque côté jusqu'à dorure et servez chaud avec miel."
+          ],
+          en: [
+            "Mix semolina and flour with salt, add water gradually to form a soft dough.",
+            "Let rest 15–20 minutes covered.",
+            "Form small balls, flatten and oil, fold into squares to create layers.",
+            "Cook on a griddle few minutes per side until golden; serve hot with honey."
+          ],
+          es: [
+            "Mezcla sémola y harina con sal, añade agua poco a poco hasta obtener una masa suave.",
+            "Deja reposar 15-20 minutos tapada.",
+            "Forma bolas pequeñas, aplasta y engrasa, dobla en cuadrados para crear capas.",
+            "Cocina en sartén unos minutos por lado hasta dorar; sirve con miel."
+          ],
+          ar: [
+            "اخلط السميد والدقيق مع الملح، أضف الماء تدريجياً حتى تحصل على عجينة لينة.",
+            "اتركها ترتاح 15-20 دقيقة مغطاة.",
+            "شكل كرات صغيرة، افرد ادهن بالزيت، اطوِ على شكل مربعات لعمل طبقات.",
+            "اطهِ على المقلاة دقائق لكل جانب حتى يحمرَّ، قدّم مع العسل."
+          ]
+        }
+      },
+
+      {
+        id: 'bastilla',
+        title: {
+          fr: "Bastilla aux fruits de mer",
+          en: "Seafood bastilla",
+          es: "Pastilla de mariscos",
+          ar: "بسطيلة بفواكه البحر"
+        },
+        desc: {
+          fr: "La bastilla aux fruits de mer : feuilleté raffiné, saveurs marines et épices.",
+          en: "Seafood bastilla: refined flaky pie combining marine flavors and spices.",
+          es: "Pastilla de mariscos: hojaldre refinado con sabores marinos y especias.",
+          ar: "بسطيلة بفواكه البحر: فطيرة مقرمشة تجمع نكهات البحر والتوابل."
+        },
+        img: "pastilla.jpg",
+        time: "1h30",
+        difficulty: "Moyen",
+        category: "plat",
+        featured: false,
+        ingredients: {
+          fr: [
+            "Feuilles de brick",
+            "500 g mélange fruits de mer (crevettes, calamars, moules)",
+            "1 oignon émincé",
+            "2 gousses d'ail",
+            "Persil et céleri hachés",
+            "2 à 3 œufs",
+            "Beurre fondu",
+            "Sel, poivre, paprika, gingembre"
+          ],
+          en: [
+            "Brick pastry sheets",
+            "500 g mixed seafood (shrimp, calamari, mussels)",
+            "1 onion, sliced",
+            "2 garlic cloves",
+            "Parsley and celery, chopped",
+            "2–3 eggs",
+            "Melted butter",
+            "Salt, pepper, paprika, ginger"
+          ],
+          es: [
+            "Hojas de brick",
+            "500 g mezcla de mariscos (gambas, calamares, mejillones)",
+            "1 cebolla en rodajas",
+            "2 ajos",
+            "Perejil y apio picados",
+            "2-3 huevos",
+            "Mantequilla derretida",
+            "Sal, pimienta, pimentón, jengibre"
+          ],
+          ar: [
+            "ورق بْريك",
+            "500 غ مزيج مأكولات بحرية (جمبري، كاليمار، بلح البحر)",
+            "1 بصل مقطع",
+            "2 فص ثوم",
+            "كسبرة وكرفس مفرومان",
+            "2-3 بيضات",
+            "زبدة مذابة",
+            "ملح، فلفل، بابريكا، زنجبيل"
+          ]
+        },
+        steps: {
+          fr: [
+            "Faites revenir l'oignon et l'ail, ajoutez les fruits de mer et faites cuire quelques minutes.",
+            "Ajoutez le persil, céleri, assaisonnez, puis incorporez les œufs battus pour lier.",
+            "Beurrez un moule, superposez les feuilles de brick, garnissez avec la préparation, repliez et badigeonnez de beurre.",
+            "Enfournez à 180°C pendant 20-25 minutes jusqu'à dorure.",
+            "Laissez tiédir avant de servir."
+          ],
+          en: [
+            "Sauté onion and garlic, add seafood and cook a few minutes.",
+            "Add parsley and celery, season, then stir in beaten eggs to bind.",
+            "Butter a tin, layer brick sheets, fill with mixture, fold and brush with butter.",
+            "Bake at 180°C for 20–25 minutes until golden.",
+            "Let cool slightly before serving."
+          ],
+          es: [
+            "Sofríe la cebolla y el ajo, añade los mariscos y cocina unos minutos.",
+            "Añade el perejil y apio, sazona y mezcla los huevos batidos para ligar.",
+            "Engrasa un molde, superpone las hojas de brick, rellena, dobla y pinta con mantequilla.",
+            "Hornea 20-25 minutos a 180°C hasta dorar.",
+            "Deja templar antes de servir."
+          ],
+          ar: [
+            "قلّي البصل والثوم، أضف المأكولات البحرية واطهِ لدقائق قليلة.",
+            "أضف الكسبرة والكرفس وتبّل ثم أضف البيض المخفوق لربط الحشوة.",
+            "ادهن قالب بالزبدة، رتب أوراق البريك، احشِ واطوِ وادهن بالزبدة.",
+            "اخبز على 180°م 20-25 دقيقة حتى يتحمر.",
+            "اتركه يبرد قليلاً قبل التقديم."
+          ]
+        }
+      },
+
+      {
+        id: 'batbout',
+        title: {
+          fr: "Batbout marocain",
+          en: "Moroccan Batbout",
+          es: "Pan marroquí Batbout",
+          ar: "خبز البطبوط المغربي"
+        },
+        desc: {
+          fr: "Pain moelleux cuit à la poêle, idéal pour sandwiches ou accompagner plats.",
+          en: "Soft pan-cooked bread, ideal for sandwiches or as a side.",
+          es: "Pan suave cocido en sartén, ideal para bocadillos o acompañar platos.",
+          ar: "خبز طري يُطهى في المقلاة، مثالي للسندويشات أو مرافقة الأطباق."
+        },
+        img: "bat.jpg",
+        time: "1h",
+        difficulty: "Facile",
+        category: "pain",
+        featured: false,
+        ingredients: {
+          fr: [
+            "500 g de farine",
+            "1 sachet de levure boulangère (7 g)",
+            "1 c. à café de sel",
+            "1 c. à soupe de sucre",
+            "300 ml d'eau tiède"
+          ],
+          en: [
+            "500 g flour",
+            "1 packet yeast (7 g)",
+            "1 tsp salt",
+            "1 tbsp sugar",
+            "300 ml warm water"
+          ],
+          es: [
+            "500 g harina",
+            "1 sobre de levadura (7 g)",
+            "1 c. de sal",
+            "1 c. de azúcar",
+            "300 ml agua tibia"
+          ],
+          ar: [
+            "500 غ طحين",
+            "1 عبوة خميرة فورية (7 غ)",
+            "1 م.ش ملح",
+            "1 م.ك سكر",
+            "300 مل ماء دافئ"
+          ]
+        },
+        steps: {
+          fr: [
+            "Mélangez la farine, la levure, le sel et le sucre, puis ajoutez l'eau progressivement en pétrissant.",
+            "Laissez reposer la pâte couverte 1 heure jusqu'à doublement.",
+            "Dégazez, formez des petites boules et aplatissez en disques d'environ 1 cm.",
+            "Faites cuire à sec dans une poêle chaude 3-4 minutes par côté jusqu'à gonflement et dorure.",
+            "Servez chaud, nature ou farci."
+          ],
+          en: [
+            "Mix flour, yeast, salt and sugar, then add water gradually and knead.",
+            "Let dough rest covered 1 hour until doubled.",
+            "Punch down, form small balls and flatten into 1 cm discs.",
+            "Cook on a dry hot pan 3–4 minutes per side until puffed and golden.",
+            "Serve hot, plain or stuffed."
+          ],
+          es: [
+            "Mezcla harina, levadura, sal y azúcar, añade agua poco a poco y amasa.",
+            "Deja reposar la masa tapada 1 hora hasta que doble.",
+            "Desgasifica, forma bolas pequeñas y aplana en discos de 1 cm.",
+            "Cocina en sartén caliente 3-4 minutos por lado hasta que suban y doren.",
+            "Sirve caliente, solo o relleno."
+          ],
+          ar: [
+            "اخلط الدقيق والخميرة والملح والسكر ثم أضف الماء تدريجياً واعجن.",
+            "اترك العجين يرتاح مغطى لمدة ساعة حتى يتضاعف.",
+            "اخفِ العجين وشكل كرات صغيرة وافردها لأقراص بسمك 1 سم.",
+            "اطهِ على مقلاة ساخنة بدون زيت 3-4 دقائق لكل جانب حتى ينتفخ ويحمر.",
+            "قدّم ساخناً، طبيعي أو محشو."
+          ]
+        }
+      },
+
+      {
+        id: 'seffa',
+        title: {
+          fr: "Seffa marocaine",
+          en: "Moroccan Seffa",
+          es: "Seffa marroquí",
+          ar: "سفة مغربية"
+        },
+        desc: {
+          fr: "Semoule sucrée à la cannelle et aux amandes, servie chaude.",
+          en: "Sweet semolina with cinnamon and almonds, served warm.",
+          es: "Sémola dulce con canela y almendras, servida caliente.",
+          ar: "سميد حلو بالقرفة واللوز، يُقدّم ساخناً."
+        },
+        img: "seffa.jpg",
+        time: "45min",
+        difficulty: "Facile",
+        category: "dessert",
+        featured: false,
+        ingredients: {
+          fr: [
+            "500 g semoule fine",
+            "50 g beurre",
+            "100 g sucre glace",
+            "1 c. à café de cannelle",
+            "50 g amandes effilées",
+            "1 pincée de sel",
+            "Eau tiède"
+          ],
+          en: [
+            "500 g fine semolina",
+            "50 g butter",
+            "100 g icing sugar",
+            "1 tsp cinnamon",
+            "50 g sliced almonds",
+            "Pinch of salt",
+            "Warm water"
+          ],
+          es: [
+            "500 g sémola fina",
+            "50 g mantequilla",
+            "100 g azúcar glas",
+            "1 c. de canela",
+            "50 g almendras laminadas",
+            "Pizca de sal",
+            "Agua tibia"
+          ],
+          ar: [
+            "500 غ سميد ناعم",
+            "50 غ زبدة",
+            "100 غ سكر بودرة",
+            "1 م.ش قرفة",
+            "50 غ لوز شرائح",
+            "رشة ملح",
+            "ماء دافئ"
+          ]
+        },
+        steps: {
+          fr: [
+            "Mélangez la semoule avec une pincée de sel et un peu de beurre fondu.",
+            "Ajoutez de l'eau tiède progressivement et mélangez pour humidifier la semoule.",
+            "Cuisez la semoule à la vapeur 20-25 minutes, aérez puis remettez 10 minutes à la vapeur.",
+            "Mélangez avec sucre glace et cannelle, décorez d'amandes grillées et servez chaud."
+          ],
+          en: [
+            "Mix semolina with a pinch of salt and some melted butter.",
+            "Add warm water gradually and mix to moisten the semolina.",
+            "Steam the semolina 20–25 minutes, fluff then steam another 10 minutes.",
+            "Mix with icing sugar and cinnamon, top with roasted almonds and serve warm."
+          ],
+          es: [
+            "Mezcla la sémola con una pizca de sal y un poco de mantequilla derretida.",
+            "Añade agua tibia poco a poco y mezcla para humedecer la sémola.",
+            "Cocina al vapor 20–25 minutos, airea y cocina 10 minutos más al vapor.",
+            "Mezcla con azúcar glas y canela, decora con almendras tostadas y sirve caliente."
+          ],
+          ar: [
+            "اخلط السميد مع رشة ملح وقليل من الزبدة المذابة.",
+            "أضف الماء الدافئ تدريجياً واخلط لترطيب السميد.",
+            "اطهِ على البخار 20–25 دقيقة، قلبه ثم اطهِ 10 دقائق إضافية.",
+            "اخلطه مع السكر البودرة والقرفة، زينه باللوز المحمص وقدمه ساخناً."
+          ]
+        }
+      }
+    ];
+
+    /**************************************************************************
+     * Fonctions d'affichage
+     **************************************************************************/
+    const state = { lang: 'fr', filtered: RECIPES.slice() };
+
+    const $ = id => document.getElementById(id);
+    const cardsContainer = $('cardsContainer');
+    const langSelect = $('lang');
+    const searchInput = $('search');
+    const resultsCount = $('resultsCount');
+
+    function applyText() {
+      const t = TEXT[state.lang];
+      // set top texts
+      $('siteTitle').textContent = t.siteTitle;
+      $('siteSubtitle').textContent = t.siteSubtitle;
+      $('popularTitle').textContent = t.popularTitle;
+      $('categoriesTitle').textContent = t.categoriesTitle;
+      $('categoriesSub').textContent = t.categoriesSub;
+      $('panelText').textContent = t.panelText;
+      $('addRecipeBtn').textContent = t.addRecipeBtn;
+      $('search').placeholder = t.searchPlaceholder;
+      $('featuredList').previousElementSibling && ($('featuredList').previousElementSibling.textContent = t.featuredTitle);
+      $('copyright').textContent = t.copyright;
+      $('footerNote').textContent = t.footerNote;
+      $('ingTitle').textContent = t.ingTitle;
+      $('stepsTitle').textContent = t.stepsTitle;
+      $('modalClose').textContent = state.lang==='ar' ? 'إغلاق' : (state.lang==='en'? 'Close' : (state.lang==='es' ? 'Cerrar' : 'Fermer'));
+
+      // RTL handling
+      const app = document.getElementById('app');
+      if(state.lang === 'ar') app.classList.add('rtl'); else app.classList.remove('rtl');
+
+      renderCards(state.filtered);
+      populateSidebar();
+    }
+
+    function renderCards(list) {
+      cardsContainer.innerHTML = '';
+      list.forEach(r => {
+        const title = r.title[state.lang] || r.title['fr'];
+        const desc = r.desc[state.lang] || r.desc['fr'];
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${r.img}?auto=format&fit=crop&w=1200&q=60" alt="${title}">
+          <div class="card-body">
+            <h3>${title}</h3>
+            <div class="meta">${r.time} · ${r.difficulty}</div>
+            <p class="small" style="margin-top:8px">${desc}</p>
+            <div class="tags" style="margin-top:12px">
+              <span class="tag">${r.category}</span>
+              ${r.featured?'<span class="tag">Favori</span>':''}
+              <button class="btn" style="margin-left:auto" onclick="openModal('${r.id}')">${state.lang==='en'?'View':'Voir'}</button>
+            </div>
+          </div>
+        `;
+        cardsContainer.appendChild(card);
+      });
+      resultsCount.textContent = TEXT[state.lang].resultsCount(list.length);
+    }
+
+    function populateSidebar() {
+      // languages quick links
+      const list = document.createElement('div');
+      list.className = 'lang-list';
+      list.innerHTML = `
+        <button class="tag" onclick="setLang('fr')">Français</button>
+        <button class="tag" onclick="setLang('en')">English</button>
+        <button class="tag" onclick="setLang('es')">Español</button>
+        <button class="tag" onclick="setLang('ar')">العربية</button>
+      `;
+      const langListEl = $('langList');
+      langListEl.innerHTML = '';
+      langListEl.appendChild(list);
+
+      // featured
+      const featured = RECIPES.filter(r=>r.featured).slice(0,3);
+      $('featuredList').innerHTML = featured.map(f=>{
+        const t = f.title[state.lang] || f.title.fr;
+        return `<li style="margin-bottom:8px"><a href="#" onclick="openModal('${f.id}')">${t}</a></li>`;
+      }).join('');
+    }
+
+    /**************************************************************************
+     * Recherche, filtre, interactions
+     **************************************************************************/
+    function setLang(l){
+      state.lang = l;
+      langSelect.value = l;
+      applyText();
+    }
+    langSelect.addEventListener('change', (e)=> setLang(e.target.value));
+
+    // Search and filter
+    function searchRecipes() {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      if(!q){ state.filtered = RECIPES.slice(); renderCards(state.filtered); return; }
+      state.filtered = RECIPES.filter(r=>{
+        // search in localized title, desc, ingredients
+        const title = (r.title[state.lang] || r.title.fr).toLowerCase();
+        const desc = (r.desc[state.lang] || r.desc.fr).toLowerCase();
+        const ing = (r.ingredients && (r.ingredients[state.lang] || r.ingredients.fr) || []).join(' ').toLowerCase();
+        return title.includes(q) || desc.includes(q) || ing.includes(q);
+      });
+      renderCards(state.filtered);
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', searchRecipes);
+    document.getElementById('resetBtn').addEventListener('click', ()=>{ 
+      searchInput.value=''; state.filtered = RECIPES.slice(); renderCards(state.filtered); 
+    });
+    searchInput.addEventListener('keyup', (e)=>{ if(e.key==='Enter') searchRecipes(); });
+
+    // category buttons
+    document.querySelectorAll('.tag[data-cat]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const cat = btn.dataset.cat;
+        if(cat==='all') state.filtered = RECIPES.slice();
+        else state.filtered = RECIPES.filter(r => r.category === cat);
+        renderCards(state.filtered);
+      });
+    });
+
+    /**************************************************************************
+     * Modal details
+     **************************************************************************/
+    const modal = $('modal');
+    window.openModal = function(id) {
+      const recipe = RECIPES.find(r=>r.id===id);
+      if(!recipe) return;
+      $('modalImg').src = recipe.img + '?auto=format&fit=crop&w=1600&q=60';
+      $('modalTitle').textContent = recipe.title[state.lang] || recipe.title.fr;
+      $('modalMeta').textContent = `${recipe.time} · ${recipe.difficulty}`;
+      // ingredients
+      const ings = recipe.ingredients[state.lang] || recipe.ingredients.fr || [];
+      $('ingredientsList').innerHTML = ings.map(i=>`<div class="ingredient">${i}</div>`).join('');
+      // steps
+      const stepsArr = recipe.steps[state.lang] || recipe.steps.fr || [];
+      $('stepsList').innerHTML = stepsArr.map((s,i)=>`<div style="margin-bottom:8px"><strong>Étape ${i+1}:</strong> <div style="margin-top:4px">${s}</div></div>`).join('');
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+    }
+    $('modalClose').addEventListener('click', ()=>{ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true')});
+    modal.addEventListener('click', (e)=>{ if(e.target===modal){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true')} });
+
+    /**************************************************************************
+     * Ajouter recette (simple démonstration)
+     **************************************************************************/
+    document.getElementById('addRecipeBtn').addEventListener('click', ()=>{
+      // Simple prompt-based add (demo). In production, créer un form complet.
+      const title = prompt("Titre de la recette (FR)","");
+      if(!title) return;
+      const id = title.toLowerCase().replace(/\s+/g,'_').slice(0,20);
+      const newR = {
+        id,
+        title: {fr: title, en: title, es: title, ar: title},
+        desc: {fr:"Nouvelle recette ajoutée",en:"New recipe",es:"Nueva receta",ar:"وصفة جديدة"},
+        img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c",
+        time: "30min",
+        difficulty: "Facile",
+        category: "plat",
+        featured: false,
+        ingredients: {fr:["Ajouter ingrédients..."],en:["Add ingredients..."],es:["Agregar ingredientes..."],ar:["أضف المكونات..."]},
+        steps: {fr:["Étape 1..."],en:["Step 1..."],es:["Paso 1..."],ar:["الخطوة 1..."]}
+      };
+      RECIPES.unshift(newR);
+      state.filtered = RECIPES.slice();
+      renderCards(state.filtered);
+      alert(TEXT[state.lang].addRecipeBtn + ' — OK');
+    });
+
+    /**************************************************************************
+     * Init
+     **************************************************************************/
+    (function init(){
+      setLang('fr');
+    })();
+  </script>
+</body>
+</html>
